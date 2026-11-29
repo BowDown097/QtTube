@@ -44,8 +44,7 @@ void ScriptPluginInterface::registerProviders(QtTubePlugin::ProviderRegistry& re
         if (autho.is_object() && getActiveAccount.is_function())
         {
             reg.emplace<ScriptAuthenticationProvider>(
-                std::make_unique<ScriptPluginAuthStore>(pluginName, std::move(autho)),
-                std::move(getActiveAccount));
+                pluginName, std::move(autho), std::move(getActiveAccount));
         }
     }
 

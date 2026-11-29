@@ -6,7 +6,7 @@ SettingsStore::SettingsStore(QObject* parent)
     : QObject(parent),
       m_saveDebounceTimer(new QTimer(this))
 {
-    setConfigPath(resolveConfigPath("", "settings", QtTubePlugin::isPortableBuild()));
+    setConfigPath(resolveConfigPath("", "settings"));
     m_saveDebounceTimer->setInterval(500);
     m_saveDebounceTimer->setSingleShot(true);
     connect(m_saveDebounceTimer, &QTimer::timeout, this, &SettingsStore::save);

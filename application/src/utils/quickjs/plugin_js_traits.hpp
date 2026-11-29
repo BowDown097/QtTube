@@ -1,5 +1,6 @@
 #pragma once
 #include "qjsutils.hpp"
+#include "qt_js_traits.hpp"
 #include <qttube-plugin/components/replytypes/channeldata.h>
 #include <qttube-plugin/components/replytypes/initialaccountdata.h>
 #include <qttube-plugin/components/replytypes/recommendeddata.h>

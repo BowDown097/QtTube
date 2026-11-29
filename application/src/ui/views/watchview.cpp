@@ -74,33 +74,40 @@ void WatchView::descriptionLinkActivated(const QString& link)
 void WatchView::hotLoadVideo(
     const QString& videoId, int progress, PreloadData::WatchView* preload, bool continuePlayback)
 {
-    m_progress = progress;
-
-    ui->scrollArea->horizontalScrollBar()->setValue(0);
-    ui->scrollArea->verticalScrollBar()->setValue(0);
-
-    if (continuePlayback)
+    try
     {
-        ui->player->seek(progress);
-        return;
+        m_progress = progress;
+
+        ui->scrollArea->horizontalScrollBar()->setValue(0);
+        ui->scrollArea->verticalScrollBar()->setValue(0);
+
+        if (continuePlayback)
+        {
+            ui->player->seek(progress);
+            return;
+        }
+
+        ui->feed->reset();
+        ui->setShowMore(false);
+
+        if (m_metadataUpdateTimer)
+            m_metadataUpdateTimer->deleteLater();
+
+        UIUtils::clearLayout(ui->topLevelButtons);
+
+        if (preload)
+            processPreloadData(preload);
+
+        QtTubePlugin::VideoReply* reply = m_plugin->providers.watch->getVideo(videoId);
+        connect(reply, &QtTubePlugin::VideoReply::exception, this, &WatchView::loadFailed);
+        connect(reply, &QtTubePlugin::VideoReply::finished, this, &WatchView::processData);
+
+        ui->player->tryPlayImmediate(videoId, progress);
     }
-
-    ui->feed->reset();
-    ui->setShowMore(false);
-
-    if (m_metadataUpdateTimer)
-        m_metadataUpdateTimer->deleteLater();
-
-    UIUtils::clearLayout(ui->topLevelButtons);
-
-    if (preload)
-        processPreloadData(preload);
-
-    QtTubePlugin::VideoReply* reply = m_plugin->providers.watch->getVideo(videoId);
-    connect(reply, &QtTubePlugin::VideoReply::exception, this, &WatchView::loadFailed);
-    connect(reply, &QtTubePlugin::VideoReply::finished, this, &WatchView::processData);
-
-    ui->player->tryPlayImmediate(videoId, progress);
+    catch (const QtTubePlugin::Exception& ex)
+    {
+        QtTubePlugin::invokeQueued(this, &WatchView::loadFailed, ex);
+    }
 }
 
 void WatchView::openLiveChat(const QtTubePlugin::InitialLiveChatData& data)

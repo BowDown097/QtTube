@@ -139,9 +139,11 @@ AddPluginDialogEntry::AddPluginDialogEntry(PluginEntry* plugin, QWidget* parent)
         QPushButton* openSettingsButton = new QPushButton("Open Settings", this);
         m_buttonsLayout->addWidget(openSettingsButton);
         connect(openSettingsButton, &QPushButton::clicked, this, [=] {
-            QWidget* window = plugin->settingsStore->window();
-            window->setAttribute(Qt::WA_DeleteOnClose);
-            window->show();
+            if (QWidget* window = plugin->settingsStore->window())
+            {
+                window->setAttribute(Qt::WA_DeleteOnClose);
+                window->show();
+            }
         });
     }
 

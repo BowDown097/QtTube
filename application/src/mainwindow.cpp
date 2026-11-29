@@ -162,7 +162,7 @@ void MainWindow::reportJsException(const QString& str)
         }
     }
 
-    QMessageBox::critical(this, "JS Error", str, QMessageBox::Ok);
+    QMessageBox::critical(this, "JS Error", str);
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event)

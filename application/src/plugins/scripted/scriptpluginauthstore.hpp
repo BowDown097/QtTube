@@ -22,9 +22,9 @@ struct ScriptPluginAuthRoutine : QtTubePlugin::WebAuthRoutine
 
 struct ScriptPluginAuthStore : QtTubePlugin::AuthStore<ScriptPluginAuthUser, ScriptPluginAuthRoutine>
 {
-    qjs::value authObject;
+    qjs::value auth;
 
-    explicit ScriptPluginAuthStore(const QString& pluginName, qjs::value authObject_);
+    explicit ScriptPluginAuthStore(qjs::value&& auth_);
     ScriptPluginAuthUser createUser(
         const QtTubePlugin::InitialAccountData& data, const ScriptPluginAuthRoutine* routine) override;
     void init() override;

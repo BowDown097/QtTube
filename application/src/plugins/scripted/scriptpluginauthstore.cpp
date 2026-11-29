@@ -2,29 +2,30 @@
 #include "mainwindow.hpp"
 #include "qttubeapplication.hpp"
 #include "utils/quickjs/qjsutils.hpp"
+#include "utils/quickjs/qt_js_traits.hpp"
 #include "utils/uiutils.hpp"
 
 bool ScriptPluginAuthRoutine::onNewCookie(const QByteArray& name, const QByteArray& value)
 {
-    const qjs::value& authObject = static_cast<ScriptPluginAuthStore*>(m_authStore)->authObject;
-    if (qjs::value fn = authObject["onNewCookie"]; fn.is_function())
+    const qjs::value& auth = static_cast<ScriptPluginAuthStore*>(m_authStore)->auth;
+    if (qjs::value fn = auth["onNewCookie"]; fn.is_function())
         return fn.as<std::function<bool(QByteArray, QByteArray)>>()(name, value);
     return true;
 }
 
 bool ScriptPluginAuthRoutine::onNewHeader(const QByteArray& name, const QByteArray& value)
 {
-    const qjs::value& authObject = static_cast<ScriptPluginAuthStore*>(m_authStore)->authObject;
-    if (qjs::value fn = authObject["onNewHeader"]; fn.is_function())
+    const qjs::value& auth = static_cast<ScriptPluginAuthStore*>(m_authStore)->auth;
+    if (qjs::value fn = auth["onNewHeader"]; fn.is_function())
         return fn.as<std::function<bool(QByteArray, QByteArray)>>()(name, value);
     return true;
 }
 
 void ScriptPluginAuthRoutine::start()
 {
-    const qjs::value& authObject = static_cast<ScriptPluginAuthStore*>(m_authStore)->authObject;
+    const qjs::value& auth = static_cast<ScriptPluginAuthStore*>(m_authStore)->auth;
 
-    if (qjs::value urlVal = authObject["url"]; urlVal.is_string())
+    if (qjs::value urlVal = auth["url"]; urlVal.is_string())
     {
         setUrl(urlVal.as<QString>());
     }
@@ -34,13 +35,13 @@ void ScriptPluginAuthRoutine::start()
         return;
     }
 
-    if (qjs::value loginBtnVal = authObject["loginButton"]; loginBtnVal.is_string())
+    if (qjs::value loginBtnVal = auth["loginButton"]; loginBtnVal.is_string())
         setLoginButton(loginBtnVal.as<QString>());
 
     QList<QtTubePlugin::SearchCookie> searchCookies;
     QList<QByteArray> searchHeaders;
 
-    if (qjs::value searchCookiesVal = authObject["searchCookies"]; searchCookiesVal.is_array())
+    if (qjs::value searchCookiesVal = auth["searchCookies"]; searchCookiesVal.is_array())
     {
         for (const qjs::value& cookieVal : searchCookiesVal.as<std::vector<qjs::value>>())
         {
@@ -78,7 +79,7 @@ void ScriptPluginAuthRoutine::start()
         }
     }
 
-    if (qjs::value searchHeadersVal = authObject["searchHeaders"]; searchHeadersVal.is_array())
+    if (qjs::value searchHeadersVal = auth["searchHeaders"]; searchHeadersVal.is_array())
         searchHeaders = searchHeadersVal.as<QList<QByteArray>>();
 
     if (searchCookies.isEmpty() && searchHeaders.isEmpty())
@@ -92,30 +93,28 @@ void ScriptPluginAuthRoutine::start()
     QtTubePlugin::WebAuthRoutine::start();
 }
 
-ScriptPluginAuthStore::ScriptPluginAuthStore(const QString& pluginName, qjs::value authObject_)
-    : authObject(std::move(authObject_))
+ScriptPluginAuthStore::ScriptPluginAuthStore(qjs::value&& auth_)
+    : auth(std::move(auth_))
 {
-    setConfigPath(resolveConfigPath(pluginName, "auth", qtTubeApp->isPortableBuild()));
-
-    authObject["activeLogin"] = [this] {
+    auth["activeLogin"] = [this] {
         if (const ScriptPluginAuthUser* active = activeLogin())
-            return qjs::value(authObject.ctx, *active);
+            return qjs::value(auth.ctx, *active);
         return qjs::value(JS_NULL);
     };
 
-    authObject["append"] = [this](const qjs::value& value) {
+    auth["append"] = [this](const qjs::value& value) {
         return this->append(value.as<ScriptPluginAuthUser>());
     };
 
-    authObject["credentials"] = [this]() {
+    auth["credentials"] = [this]() {
         const QList<ScriptPluginAuthUser*> creds = credentials();
         QList<qjs::value> out;
         for (const ScriptPluginAuthUser* user : creds)
-            out.emplaceBack(authObject.ctx, *user);
+            out.emplaceBack(auth.ctx, *user);
         return out;
     };
 
-    if (qjs::value onSuccessVal = authObject["onAuthenticateSuccess"]; onSuccessVal.is_function())
+    if (qjs::value onSuccessVal = auth["onAuthenticateSuccess"]; onSuccessVal.is_function())
     {
         connect(this, &ScriptPluginAuthStore::authenticateSuccess, this,
             [cb = onSuccessVal.as<std::function<void()>>()] { cb(); });
@@ -177,7 +176,7 @@ void ScriptPluginAuthStore::init()
 
 void ScriptPluginAuthStore::restoreFromActive()
 {
-    if (qjs::value fn = authObject["restore"]; fn.is_function())
+    if (qjs::value fn = auth["restore"]; fn.is_function())
         if (const ScriptPluginAuthUser* active = activeLogin())
             fn.invoke(*active);
 }
@@ -212,7 +211,7 @@ void ScriptPluginAuthStore::save()
 
 void ScriptPluginAuthStore::unauthenticate()
 {
-    if (qjs::value fn = authObject["unauthenticate"]; fn.is_function())
+    if (qjs::value fn = auth["unauthenticate"]; fn.is_function())
         fn.invoke();
 }
 

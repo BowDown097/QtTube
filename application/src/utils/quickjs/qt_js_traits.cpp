@@ -51,11 +51,11 @@ namespace qjs
     {
         if (JS_IsArray(v))
         {
-            return detail::unwrap_free<QVariantList>(ctx, v);
+            return qjs::js_traits<QVariantList>::unwrap(ctx, v);
         }
         else if (JS_IsObject(v))
         {
-            return detail::unwrap_free<QVariantHash>(ctx, v);
+            return qjs::js_traits<QVariantHash>::unwrap(ctx, v);
         }
         else
         {
@@ -63,13 +63,13 @@ namespace qjs
             {
             case JS_TAG_STRING:
             case JS_TAG_STRING_ROPE:
-                return detail::unwrap_free<QByteArray>(ctx, v);
+                return qjs::js_traits<QByteArray>::unwrap(ctx, v);
             case JS_TAG_INT:
-                return detail::unwrap_free<int>(ctx, v);
+                return qjs::js_traits<int>::unwrap(ctx, v);
             case JS_TAG_BOOL:
-                return detail::unwrap_free<bool>(ctx, v);
+                return qjs::js_traits<bool>::unwrap(ctx, v);
             case JS_TAG_FLOAT64:
-                return detail::unwrap_free<double>(ctx, v);
+                return qjs::js_traits<double>::unwrap(ctx, v);
             default: return {};
             }
         }
@@ -110,7 +110,8 @@ namespace qjs
             return JS_UNDEFINED;
         if (const auto* val = std::any_cast<value>(&v))
             return JS_DupValue(ctx, val->v);
-        throw exception(ctx, JS_TYPE_ERROR, "Unexpected std::any value (holding %s)", v.type().name());
+        throw exception(
+            ctx, JS_TYPE_ERROR, "Unexpected std::any value (holding %s)", v.type().name());
     }
 
     JSValue property_traits<QByteArray>::get(

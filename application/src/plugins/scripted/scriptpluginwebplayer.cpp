@@ -1,6 +1,6 @@
 #include "scriptpluginwebplayer.hpp"
 #include "qttube-plugin/components/reply.h"
-#include "utils/quickjs/qjsutils.hpp"
+#include "utils/quickjs/qt_js_traits.hpp"
 #include <QDir>
 #include <quickjs++/context.h>
 
@@ -10,11 +10,10 @@ ScriptPluginWebPlayer::ScriptPluginWebPlayer(
 {
     try
     {
-        qjs::context& ctx = qjs::context::get(player_v.ctx);
-        QDir moduleDir(ctx.global()["__scriptDir"].as<QString>());
-
         if (qjs::value setup_v = player_v["setup"]; setup_v.is_function())
             setup_v.invoke(makeSelfObject());
+
+        QDir moduleDir(qjs::context::get(player_v.ctx).global()["__scriptDir"].as<QString>());
 
         if (qjs::value scriptFiles_v = player_v["scriptFiles"]; scriptFiles_v.is_array())
         {
@@ -44,7 +43,7 @@ ScriptPluginWebPlayer::ScriptPluginWebPlayer(
     }
     catch (const qjs::exception& ex)
     {
-        throw QtTubePlugin::Exception(QJSUtils::generateErrorString(ex));
+        throw QtTubePlugin::Exception(QString::fromStdString(ex.get_message()));
     }
 }
 
@@ -66,7 +65,7 @@ void ScriptPluginWebPlayer::play(const QString& videoId, int progress)
     }
     catch (const qjs::exception& ex)
     {
-        throw QtTubePlugin::Exception(QJSUtils::generateErrorString(ex));
+        throw QtTubePlugin::Exception(QString::fromStdString(ex.get_message()));
     }
 }
 
@@ -79,6 +78,6 @@ void ScriptPluginWebPlayer::seek(int progress)
     }
     catch (const qjs::exception& ex)
     {
-        throw QtTubePlugin::Exception(QJSUtils::generateErrorString(ex));
+        throw QtTubePlugin::Exception(QString::fromStdString(ex.get_message()));
     }
 }

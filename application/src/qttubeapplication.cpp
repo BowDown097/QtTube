@@ -41,7 +41,8 @@ QtTubeApplication::QtTubeApplication(int& argc, char** argv)
             }
             catch (const qjs::exception& ex)
             {
-                UIUtils::getMainWindow()->reportJsException(QJSUtils::generateErrorString(ex));
+                UIUtils::getMainWindow()->reportJsException(
+                    QString::fromStdString(ex.get_message()));
             }
         }
     });

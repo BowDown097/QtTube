@@ -52,8 +52,8 @@ void ScriptPluginEntry::initialize()
         }
         else if (state == JS_PROMISE_REJECTED)
         {
-            throw PluginLoadException(QJSUtils::generateErrorString(
-                context->new_value(JS_PromiseResult(evalResult.ctx, evalResult.v))));
+            throw PluginLoadException(QString::fromStdString(qjs::error_message(
+                context->new_value(JS_PromiseResult(evalResult.ctx, evalResult.v)))));
         }
         else
         {
@@ -64,7 +64,7 @@ void ScriptPluginEntry::initialize()
     }
     catch (const qjs::exception& ex)
     {
-        throw PluginLoadException(QJSUtils::generateErrorString(ex));
+        throw PluginLoadException(QString::fromStdString(ex.get_message()));
     }
 
     PluginEntry::initialize();
@@ -109,7 +109,7 @@ void ScriptPluginEntry::setupContext(qjs::context& context, const QDir& dir)
 
     context.on_unhandled_promise_rejection = [](qjs::value val) {
         if (val.is_error())
-            UIUtils::getMainWindow()->reportJsException(QJSUtils::generateErrorString(val));
+            UIUtils::getMainWindow()->reportJsException(QString::fromStdString(qjs::error_message(val)));
     };
 
     qjs::module& mod = context.add_module("QtTube");
@@ -208,7 +208,7 @@ void ScriptPluginEntry::setupWebEngine(qjs::context& ctx)
 
     qjs::class_registrar<QWebChannel>(ctx)
         .function<true>([](QWebChannel* channel, const QString& id) {
-            auto parent = static_cast<ScriptPluginWebPlayer*>(channel->parent());
+            auto* parent = static_cast<ScriptPluginWebPlayer*>(channel->parent());
             if (auto it = parent->webChannelObjects.find(id); it != parent->webChannelObjects.end())
             {
                 channel->deregisterObject(it->second.get());
@@ -216,6 +216,9 @@ void ScriptPluginEntry::setupWebEngine(qjs::context& ctx)
             }
         }, "deregisterObject")
         .function<true>([](QWebChannel* channel, const QString& id, const qjs::value& value) {
+            if (value.is_nullish())
+                return;
+
             auto* parent = static_cast<ScriptPluginWebPlayer*>(channel->parent());
             if (parent->webChannelObjects.contains(id))
                 return;

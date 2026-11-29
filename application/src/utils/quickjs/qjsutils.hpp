@@ -1,5 +1,4 @@
 #pragma once
-#include "qt_js_traits.hpp"
 #include <quickjs++/value.h>
 
 namespace QJSUtils
@@ -27,30 +26,6 @@ namespace QJSUtils
 
             return qjs::detail::unwrap_free<T>(ctx, val);
         }
-    }
-
-    inline QString generateErrorString(const qjs::value& error, const std::source_location* loc = nullptr)
-    {
-        if (!error.is_error())
-            return error.as<QString>();
-
-        QString stack = error["stack"].as<QString>();
-        if (stack.isEmpty() && loc)
-        {
-            stack = QStringLiteral("%1:%2:%3 in %4")
-                .arg(loc->file_name())
-                .arg(loc->line())
-                .arg(loc->column())
-                .arg(loc->function_name());
-        }
-
-        return QStringLiteral("%1: %2\n%3").arg(
-            error["name"].as<QString>(), error["message"].as<QString>(), stack);
-    }
-
-    inline QString generateErrorString(const qjs::exception& ex)
-    {
-        return generateErrorString(ex.get_value(), &ex.location());
     }
 
     template<typename T>

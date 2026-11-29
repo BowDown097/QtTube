@@ -1,5 +1,6 @@
 #include "fetch.hpp"
 #include "utils/quickjs/qjsutils.hpp"
+#include "utils/quickjs/qt_js_traits.hpp"
 #include <quickjs++/context.h>
 
 namespace jsfetch
