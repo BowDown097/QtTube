@@ -116,10 +116,10 @@ void ScriptPluginEntry::setupContext(qjs::context& context, const QDir& dir)
     mod.add("relativeTimeString", &UIUtils::relativeTimeString);
     setupLocalCache(mod);
 
-    Intl::registerFor(context);
-    jsfetch::registerFor(context);
-    Navigator::registerFor(context);
-    TextEncoder::registerFor(context);
+    Polyfills::Fetch::registerFor(context);
+    Polyfills::Intl::registerFor(context);
+    Polyfills::Navigator::registerFor(context);
+    Polyfills::TextEncoder::registerFor(context);
     registerEnumsFor(context);
     setupWebEngine(context);
 
