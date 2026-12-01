@@ -17,9 +17,12 @@ namespace Polyfills
             RequestInit() = default;
             explicit RequestInit(const qjs::value& options)
                 : method(QJSUtils::getStringStrict<QByteArray>(options["method"], "", "GET")),
-                  headers(QJSUtils::unwrapObjectProperty<HttpReply::HeaderList>(options, "headers")),
                   body(QJSUtils::unwrapObjectProperty<QByteArray>(options, "body")),
-                  spoofUserAgent(options["spoofUserAgent"].as<bool>()) {}
+                  spoofUserAgent(options["spoofUserAgent"].as<bool>())
+            {
+                if (qjs::value headersVal = options["headers"]; headersVal.is_object())
+                    headers = headersVal.property_entries<QByteArray, QByteArray, QList>();
+            }
         };
 
         Response::Response(JSContext* ctx, const qjs::rest<qjs::value>& args)
@@ -34,7 +37,7 @@ namespace Polyfills
             if (qjs::value statusTextVal = args[1]["statusText"]; statusTextVal.is_string())
                 statusText = statusTextVal.as<QByteArray>();
             if (qjs::value headersVal = args[1]["headers"]; headersVal.is_object())
-                headers = headersVal.as<HttpReply::HeaderList>();
+                headers = headersVal.property_entries<QByteArray, QByteArray, QList>();
         }
 
         Response::Response(JSContext* ctx, const HttpReply& reply, int status)
@@ -74,13 +77,13 @@ namespace Polyfills
         }
 
         void fetchRequest(
-            const QUrl& url, const RequestInit& options,
+            const QUrl& resource, const RequestInit& options,
             JSContext* ctx, JSValue resolve, JSValue reject)
         {
             const HttpReply* reply = HttpRequest()
                 .withHeaders(options.headers)
                 .withUserAgentSpoofing(options.spoofUserAgent)
-                .request(url, options.method, options.body);
+                .request(resource, options.method, options.body);
 
             auto throwError = [=](auto f, const char* fmt, auto&&... args) {
                 JSValue err = f(ctx, fmt, std::forward<decltype(args)>(args)...);
@@ -91,7 +94,7 @@ namespace Polyfills
                 JS_FreeValue(ctx, reject);
             };
 
-            QObject::connect(reply, &HttpReply::finished, [=](const HttpReply& reply) {
+            QObject::connect(reply, &HttpReply::finished, reply, [=](const HttpReply& reply) {
                 if (reply.error() != QNetworkReply::NoError)
                 {
                     throwError(
@@ -116,19 +119,15 @@ namespace Polyfills
             });
         }
 
-        JSValue fetch(JSContext* ctx, const qjs::rest<qjs::value>& args)
+        JSValue fetch(JSContext* ctx, const QUrl& resource, const std::optional<qjs::value>& options)
         {
-            if (args.empty())
-                return JS_ThrowTypeError(ctx, "fetch: At least 1 argument required, but only 0 passed");
-
-            QUrl url(args[0].as<QByteArray>());
-            if (url.scheme() != "http" && url.scheme() != "https")
+            if (resource.scheme() != "http" && resource.scheme() != "https")
                 return JS_ThrowTypeError(ctx, "fetch: Scheme must be HTTP(S)");
 
-            RequestInit options = args.size() > 1 ? RequestInit(args[1]) : RequestInit();
+            RequestInit init = options ? RequestInit(options.value()) : RequestInit();
             JSValue resolving_funcs[2];
             JSValue promise = JS_NewPromiseCapability(ctx, resolving_funcs);
-            fetchRequest(url, options, ctx, resolving_funcs[0], resolving_funcs[1]);
+            fetchRequest(resource, init, ctx, resolving_funcs[0], resolving_funcs[1]);
             return promise;
         }
 

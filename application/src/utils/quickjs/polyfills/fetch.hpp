@@ -28,7 +28,7 @@ namespace Polyfills
             JSContext* m_ctx;
         };
 
-        JSValue fetch(JSContext* ctx, const qjs::rest<qjs::value>& args);
+        JSValue fetch(JSContext* ctx, const QUrl& resource, const std::optional<qjs::value>& options);
         void registerFor(qjs::context& ctx, qjs::module* mod = nullptr);
     }
 }
