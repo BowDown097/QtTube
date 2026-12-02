@@ -5,8 +5,8 @@ namespace Polyfills
 {
     struct TextEncoder
     {
-        JSValue encode(JSContext* ctx, JSValueConst string);
-        JSValue encodeInto(JSContext* ctx, JSValueConst string, JSValue uint8Array);
+        JSValue encode(JSContext* ctx, std::u16string_view string);
+        JSValue encodeInto(JSContext* ctx, std::u16string_view string, JSValue uint8Array);
         static void registerFor(qjs::context& ctx);
     };
 }

@@ -3,21 +3,23 @@
 
 namespace Polyfills
 {
-    JSValue TextEncoder::encode(JSContext* ctx, JSValueConst string)
+    JSValue TextEncoder::encode(JSContext* ctx, std::u16string_view string)
     {
-        auto jsview = qjs::js_traits<std::u16string_view>::unwrap(ctx, string);
-        QStringView view(reinterpret_cast<const QChar*>(jsview.data()), jsview.size());
-        const QByteArray utf8 = view.toUtf8();
-        return JS_NewUint8ArrayCopy(ctx, reinterpret_cast<const uint8_t*>(utf8.data()), utf8.size());
+        const QByteArray utf8String = QStringView(
+            reinterpret_cast<const QChar*>(string.data()),
+            string.size()
+        ).toUtf8();
+        return JS_NewUint8ArrayCopy(
+            ctx,
+            reinterpret_cast<const uint8_t*>(utf8String.data()),
+            static_cast<size_t>(utf8String.size())
+        );
     }
 
-    JSValue TextEncoder::encodeInto(JSContext* ctx, JSValueConst string, JSValue uint8Array)
+    JSValue TextEncoder::encodeInto(JSContext* ctx, std::u16string_view string, JSValue uint8Array)
     {
         if (JS_GetTypedArrayType(uint8Array) != JS_TYPED_ARRAY_UINT8)
             return JS_ThrowTypeError(ctx, "destination must be a Uint8Array");
-
-        auto jsview = qjs::js_traits<std::u16string_view>::unwrap(ctx, string);
-        auto qstr = reinterpret_cast<const QChar*>(jsview.data());
 
         size_t offset, destLength, bytesPerElement;
         qjs::value buffer(ctx, JS_GetTypedArrayBuffer(
@@ -30,11 +32,12 @@ namespace Polyfills
 
         size_t read = 0, written = 0;
         QStringEncoder encoder(QStringEncoder::Utf8);
+        auto* qstr = reinterpret_cast<const QChar*>(string.data());
 
-        while (read < jsview.size())
+        while (read < string.size())
         {
             bool isSurrogatePair =
-                read < jsview.size() - 1 &&
+                read < string.size() - 1 &&
                 qstr[read].isHighSurrogate() &&
                 qstr[read + 1].isLowSurrogate();
             size_t units = isSurrogatePair ? 2 : 1;

@@ -131,15 +131,15 @@ namespace Polyfills
 {
     namespace Intl
     {
-        const icu::Locale& IntlBase::resolveLocale(const qjs::rest<qjs::value>& input)
+        const icu::Locale& IntlBase::resolveLocale(const opt_value& locale)
         {
             std::vector<std::string> locales;
-            if (!input.empty())
+            if (locale.has_value())
             {
-                if (input[0].is_string())
-                    locales.push_back(input[0].as<std::string>());
-                else if (input[0].is_array())
-                    locales = input[0].as<std::vector<std::string>>();
+                if (locale->is_string())
+                    locales.push_back(locale->as<std::string>());
+                else if (locale->is_array())
+                    locales = locale->as<std::vector<std::string>>();
             }
 
             if (!locales.empty())
@@ -160,13 +160,13 @@ namespace Polyfills
             return icu::Locale::getDefault();
         }
 
-        IntlBase::IntlBase(JSContext* ctx, const qjs::rest<qjs::value>& input)
+        IntlBase::IntlBase(JSContext* ctx, const opt_value& locales, const opt_value& options)
             : m_ctx(ctx),
-              m_options(input.size() > 1 ? input[1] : qjs::value(ctx, JS_UNDEFINED)),
-              m_locale(resolveLocale(input)) {}
+              m_options(options.value_or(qjs::value(ctx, JS_UNDEFINED))),
+              m_locale(resolveLocale(locales)) {}
 
-        DateTimeFormat::DateTimeFormat(JSContext* ctx, const qjs::rest<qjs::value>& input)
-            : IntlBase(ctx, input)
+        DateTimeFormat::DateTimeFormat(JSContext* ctx, const opt_value& locales, const opt_value& options)
+            : IntlBase(ctx, locales, options)
         {
             icu::DateFormat::EStyle dateStyle = parseFormatStyle("dateStyle");
             icu::DateFormat::EStyle timeStyle = parseFormatStyle("timeStyle");
@@ -246,8 +246,8 @@ namespace Polyfills
             return result;
         }
 
-        NumberFormat::NumberFormat(JSContext* ctx, const qjs::rest<qjs::value>& input)
-            : IntlBase(ctx, input)
+        NumberFormat::NumberFormat(JSContext* ctx, const opt_value& locales, const opt_value& options)
+            : IntlBase(ctx, locales, options)
         {
             auto [styleIn, unit, unitSign, unitWidth, currencyDigits] = getStyleProperties();
             auto [notation, notationIn] = getNotation();
@@ -569,13 +569,13 @@ namespace Polyfills
         }
 
         icu::UnicodeString NumberFormat::toLocaleString(
-            double number, JSContext* ctx, const qjs::rest<qjs::value>& input)
+            double number, JSContext* ctx, const opt_value& locales, const opt_value& options)
         {
-            return NumberFormat(ctx, input).format(number);
+            return NumberFormat(ctx, locales, options).format(number);
         }
 
-        RelativeTimeFormat::RelativeTimeFormat(JSContext* ctx, const qjs::rest<qjs::value>& input)
-            : IntlBase(ctx, input)
+        RelativeTimeFormat::RelativeTimeFormat(JSContext* ctx, const opt_value& locales, const opt_value& options)
+            : IntlBase(ctx, locales, options)
         {
             UDateRelativeDateTimeFormatterStyle style = UDAT_STYLE_LONG;
             if (std::string_view styleIn = getValue(m_options, "style"); !styleIn.empty())
@@ -651,14 +651,17 @@ namespace Polyfills
             qjs::value intl = ctx.new_object();
 
             qjs::class_registrar<Intl::DateTimeFormat>(ctx, intl)
-                .constructor<JSContext*, const qjs::rest<qjs::value>&>()
+                .constructor<JSContext*, const opt_value&, const opt_value&>()
+                .mark<&Intl::DateTimeFormat::m_options>()
                 .member<&Intl::DateTimeFormat::format>()
                 .member<&Intl::DateTimeFormat::resolvedOptions>();
             qjs::class_registrar<Intl::NumberFormat>(ctx, intl)
-                .constructor<JSContext*, const qjs::rest<qjs::value>&>()
+                .constructor<JSContext*, const opt_value&, const opt_value&>()
+                .mark<&Intl::NumberFormat::m_options>()
                 .member<&Intl::NumberFormat::format>();
             qjs::class_registrar<Intl::RelativeTimeFormat>(ctx, intl)
-                .constructor<JSContext*, const qjs::rest<qjs::value>&>()
+                .constructor<JSContext*, const opt_value&, const opt_value&>()
+                .mark<&Intl::RelativeTimeFormat::m_options>()
                 .member<&Intl::RelativeTimeFormat::format>();
 
             ctx.global()["Intl"] = std::move(intl);
