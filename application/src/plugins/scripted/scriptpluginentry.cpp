@@ -284,6 +284,16 @@ void ScriptPluginEntry::setupWebEngine(qjs::context& ctx)
         .member<&QWebEnginePage::url>()
         .member<&QWebEnginePage::webChannel>();
 
+    qjs::class_registrar<RequestInfoWrapper>(ctx)
+        .member<&RequestInfoWrapper::block>()
+        .member<&RequestInfoWrapper::firstPartyUrl>()
+        .member<&RequestInfoWrapper::httpHeaders>()
+        .member<&RequestInfoWrapper::initiator>()
+        .member<&RequestInfoWrapper::redirect>()
+        .member<&RequestInfoWrapper::requestMethod>()
+        .member<&RequestInfoWrapper::requestUrl>()
+        .member<&RequestInfoWrapper::setHttpHeader>();
+
     qjs::class_registrar<QWebEngineView>(ctx)
         .member<qOverload<const QUrl&>(&QWebEngineView::load)>()
         .member<&QWebEngineView::page>()

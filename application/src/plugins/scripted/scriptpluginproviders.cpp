@@ -133,8 +133,10 @@ QtTubePlugin::ResolveUrlReply* ScriptSearchProvider::resolveUrlOrID(const QStrin
 
 std::vector<std::pair<QString, QStringList>> ScriptSearchProvider::searchFilters()
 {
-    using R = std::vector<std::pair<QString, QStringList>>;
-    return searchFilters_v.is_object() ? searchFilters_v.as<R>() : R{};
+    if (searchFilters_v.is_object())
+        return searchFilters_v.property_entries<QString, QStringList>();
+    else
+        return {};
 }
 
 QtTubePlugin::BrowseReply* ScriptSubFeedProvider::getSubFeed(const std::any& continuationData)

@@ -3,6 +3,8 @@
 #include "utils/quickjs/qt_js_traits.hpp"
 #include <QDir>
 #include <quickjs++/context.h>
+#include <QMessageBox>
+#include <QWebEngineProfile>
 
 ScriptPluginWebPlayer::ScriptPluginWebPlayer(
     QtTubePlugin::PlayerSettings* settings, const qjs::value& player_v, QWidget* parent)
@@ -10,6 +12,12 @@ ScriptPluginWebPlayer::ScriptPluginWebPlayer(
 {
     try
     {
+        if (qjs::value intercept_v = player_v["interceptRequest"]; intercept_v.is_function())
+        {
+            m_view->page()->profile()->setUrlRequestInterceptor(
+                new ScriptPluginPlayerInterceptor(intercept_v, this));
+        }
+
         if (qjs::value setup_v = player_v["setup"]; setup_v.is_function())
             setup_v.invoke(makeSelfObject());
 
@@ -79,5 +87,23 @@ void ScriptPluginWebPlayer::seek(int progress)
     catch (const qjs::exception& ex)
     {
         throw QtTubePlugin::Exception(QString::fromStdString(ex.get_message()));
+    }
+}
+
+void ScriptPluginPlayerInterceptor::interceptRequest(QWebEngineUrlRequestInfo& info)
+{
+    try
+    {
+        if (m_func)
+            m_func(std::make_shared<RequestInfoWrapper>(info));
+    }
+    catch (const qjs::exception& ex)
+    {
+        m_func = {};
+        QMetaObject::invokeMethod(this, [this, msg = QString::fromStdString(ex.get_message())] {
+            QMessageBox::critical(nullptr, "JS Error",
+                "Cannot perform request interception: " + msg);
+            deleteLater();
+        }, Qt::QueuedConnection);
     }
 }
