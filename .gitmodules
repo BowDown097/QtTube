@@ -7,3 +7,6 @@
 [submodule "quazip"]
 	path = external/quazip
 	url = https://github.com/stachenov/quazip
+[submodule "ada"]
+	path = external/ada
+	url = https://github.com/ada-url/ada

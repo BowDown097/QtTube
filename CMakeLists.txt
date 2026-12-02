@@ -49,9 +49,17 @@ endif()
 # Address sanitizer
 option(QTTUBE_ENABLE_ASAN "Enable AddressSanitizer to detect memory errors in debug builds" OFF)
 if(CMAKE_BUILD_TYPE MATCHES "Debug" AND QTTUBE_ENABLE_ASAN)
-    message(STATUS "Enabling ASAN")
-    add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
-    add_link_options(-fsanitize=address,undefined)
+    message(STATUS "Building with ASan")
+    add_compile_options(
+        -fsanitize=address
+        -fno-sanitize-recover=all
+        -fno-omit-frame-pointer
+    )
+    add_link_options(
+        -fsanitize=address
+        -fno-sanitize-recover=all
+        -fno-omit-frame-pointer
+    )
 endif()
 
 # LTO
@@ -80,6 +88,7 @@ find_package(Qt6 REQUIRED COMPONENTS Core)
 qt_standard_project_setup()
 
 # Subprojects
+add_subdirectory(external/ada)
 add_subdirectory(external/plugin_interface)
 add_subdirectory(external/quazip)
 add_subdirectory(external/quickjs++)

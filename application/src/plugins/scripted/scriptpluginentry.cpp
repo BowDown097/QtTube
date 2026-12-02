@@ -1,3 +1,4 @@
+#include "utils/quickjs/polyfills/url.hpp" // ada is broken by qt's 'emit' and 'slots' #define's lmao
 #include "scriptpluginentry.hpp"
 #include "mainwindow.hpp"
 #include "qttubeapplication.hpp"
@@ -120,6 +121,8 @@ void ScriptPluginEntry::setupContext(qjs::context& context, const QDir& dir)
     Polyfills::Intl::registerFor(context);
     Polyfills::Navigator::registerFor(context);
     Polyfills::TextEncoder::registerFor(context);
+    Polyfills::URL::registerFor(context);
+    Polyfills::URLSearchParams::registerFor(context);
     registerEnumsFor(context);
     setupWebEngine(context);
 

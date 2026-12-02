@@ -81,6 +81,8 @@ target_sources(QtTube
         src/utils/quickjs/polyfills/intl.cpp
         src/utils/quickjs/polyfills/navigator.cpp
         src/utils/quickjs/polyfills/textencoder.cpp
+        src/utils/quickjs/polyfills/url.cpp
+        src/utils/quickjs/polyfills/urlsearchparams.cpp
         # forms, etc.
         res/resources.qrc
         src/mainwindow.ui
@@ -174,6 +176,8 @@ target_sources(QtTube
         src/utils/quickjs/polyfills/intl.hpp
         src/utils/quickjs/polyfills/navigator.hpp
         src/utils/quickjs/polyfills/textencoder.hpp
+        src/utils/quickjs/polyfills/url.hpp
+        src/utils/quickjs/polyfills/urlsearchparams.hpp
 )
 
 # Application icon
@@ -199,7 +203,7 @@ find_package(Qt6 REQUIRED COMPONENTS Network WebEngineWidgets Widgets)
 target_link_libraries(QtTube PRIVATE Qt::Network Qt::WebEngineWidgets Qt::Widgets)
 ## Built-in
 target_include_directories(QtTube PRIVATE src)
-target_link_libraries(QtTube PRIVATE QuaZip quickjs++ QtTube::PluginInterface)
+target_link_libraries(QtTube PRIVATE ada::ada QuaZip quickjs++ QtTube::PluginInterface)
 ## Platform-specific (Unix)
 if(UNIX AND NOT APPLE)
     # Xscreensaver
