@@ -1,5 +1,6 @@
 #pragma once
 #include "scriptpluginauthstore.hpp"
+#include "scriptpluginsettings.hpp"
 #include <qttube-plugin/providers/providertypes.h>
 
 struct ScriptAuthenticationProvider : QtTubePlugin::AuthenticationProvider
@@ -112,10 +113,16 @@ struct ScriptSearchProvider : QtTubePlugin::SearchProvider
     std::vector<std::pair<QString, QStringList>> searchFilters() override;
 };
 
-/*struct ScriptSettingsProvider : QtTubePlugin::SettingsProvider
+struct ScriptSettingsProvider : QtTubePlugin::SettingsProvider
 {
+    std::unique_ptr<ScriptPluginSettingsStore> settingsStore;
 
-};*/
+    explicit ScriptSettingsProvider(const QString& pluginName, qjs::value&& settings_v)
+        : settingsStore(QtTubePlugin::SettingsStore::create<ScriptPluginSettingsStore>(
+              pluginName, std::move(settings_v))) {}
+
+    QtTubePlugin::SettingsStore* getSettingsStore() override;
+};
 
 struct ScriptSubFeedProvider : QtTubePlugin::SubFeedProvider
 {

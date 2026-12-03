@@ -48,6 +48,9 @@ void ScriptPluginInterface::registerProviders(QtTubePlugin::ProviderRegistry& re
         }
     }
 
+    if (qjs::value settings = moduleNamespace["settings"]; settings.is_object())
+        reg.emplace<ScriptSettingsProvider>(pluginName, std::move(settings));
+
     if (qjs::value watchp = moduleNamespace["watchProvider"]; watchp.is_object())
     {
         qjs::value playero = moduleNamespace["player"];

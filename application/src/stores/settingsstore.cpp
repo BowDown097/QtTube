@@ -7,13 +7,20 @@ SettingsStore::SettingsStore(QObject* parent)
       m_saveDebounceTimer(new QTimer(this))
 {
     setConfigPath(resolveConfigPath("", "settings"));
+
     m_saveDebounceTimer->setInterval(500);
     m_saveDebounceTimer->setSingleShot(true);
     connect(m_saveDebounceTimer, &QTimer::timeout, this, &SettingsStore::save);
+
+    connect(&playerSettings, &QtTubePlugin::PlayerSettings::preferredQualityChanged,
+            m_saveDebounceTimer, qOverload<>(&QTimer::start));
+    connect(&playerSettings, &QtTubePlugin::PlayerSettings::preferredVolumeChanged,
+            m_saveDebounceTimer, qOverload<>(&QTimer::start));
 }
 
 void SettingsStore::init()
 {
+    QSignalBlocker blocker(&playerSettings);
     QSettings settings(configPath(), QSettings::IniFormat);
 
     // general
@@ -37,13 +44,6 @@ void SettingsStore::init()
     filterLength = settings.value("filtering/filterLength", 0).toInt();
     filterLengthEnabled = settings.value("filtering/filterLengthEnabled", false).toBool();
     readIntoList(settings, filteredTerms, "filtering/filteredTerms", "term");
-
-    connect(&playerSettings, &QtTubePlugin::PlayerSettings::preferredQualityChanged, this, [this] {
-        m_saveDebounceTimer->start();
-    });
-    connect(&playerSettings, &QtTubePlugin::PlayerSettings::preferredVolumeChanged, this, [this] {
-        m_saveDebounceTimer->start();
-    });
 }
 
 void SettingsStore::save()
@@ -74,15 +74,14 @@ void SettingsStore::save()
 
 bool SettingsStore::strHasFilteredTerm(const QString& str) const
 {
-    return std::ranges::any_of(filteredTerms, [&str](const QString& t) { return str.contains(t, Qt::CaseInsensitive); });
+    return std::ranges::any_of(filteredTerms, [&str](const QString& t) {
+        return str.contains(t, Qt::CaseInsensitive);
+    });
 }
 
 bool SettingsStore::videoIsFiltered(const QtTubePlugin::Video& video) const
 {
-    if (strHasFilteredTerm(video.title))
-        return true;
-    if (filterLengthEnabled)
-        if (QTime length = video.length(); length.isValid() && QTime(0, 0).secsTo(length) <= filterLength)
-            return true;
-    return false;
+    return strHasFilteredTerm(video.title) ||
+        (filterLengthEnabled &&
+            (video.length().isValid() && QTime(0, 0).secsTo(video.length()) <= filterLength));
 }

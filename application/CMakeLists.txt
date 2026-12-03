@@ -16,6 +16,7 @@ target_sources(QtTube
         src/plugins/scripted/scriptpluginentry.cpp
         src/plugins/scripted/scriptplugininterface.cpp
         src/plugins/scripted/scriptpluginproviders.cpp
+        src/plugins/scripted/scriptpluginsettings.cpp
         src/plugins/scripted/scriptpluginwebplayer.cpp
         src/stores/emojistore.cpp
         src/stores/settingsstore.cpp
@@ -106,6 +107,7 @@ target_sources(QtTube
         src/plugins/scripted/scriptpluginentry.hpp
         src/plugins/scripted/scriptplugininterface.hpp
         src/plugins/scripted/scriptpluginproviders.hpp
+        src/plugins/scripted/scriptpluginsettings.hpp
         src/plugins/scripted/scriptpluginwebplayer.hpp
         src/stores/emojistore.hpp
         src/stores/settingsstore.hpp

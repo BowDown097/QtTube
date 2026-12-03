@@ -1,4 +1,5 @@
 #include "plugin_js_traits.hpp"
+#include "plugins/scripted/scriptpluginsettings.hpp"
 #include <qttube-plugin/components/settings/playersettings.h>
 #include <quickjs++/context.h>
 
@@ -474,6 +475,13 @@ void registerEnumsFor(qjs::context& ctx)
         .value<ResolveUrlTarget::Video>()
         .value<ResolveUrlTarget::Channel>()
         .value<ResolveUrlTarget::Search>();
+
+    qjs::enum_registrar<SettingType>(ctx)
+        .value<SettingType::Checkbox>()
+        .value<SettingType::Group>()
+        .value<SettingType::Table>()
+        .value<SettingType::Dropdown>()
+        .value<SettingType::Button>();
 
     qjs::enum_registrar<TargetType>(ctx)
         .value<TargetType::Channel>()

@@ -139,6 +139,11 @@ std::vector<std::pair<QString, QStringList>> ScriptSearchProvider::searchFilters
         return {};
 }
 
+QtTubePlugin::SettingsStore* ScriptSettingsProvider::getSettingsStore()
+{
+    return settingsStore.get();
+}
+
 QtTubePlugin::BrowseReply* ScriptSubFeedProvider::getSubFeed(const std::any& continuationData)
 {
     return makeReply<QtTubePlugin::BrowseData>(get_v, continuationData);
