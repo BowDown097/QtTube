@@ -2,6 +2,7 @@
 #include "utils/quickjs/qjsutils.hpp"
 #include "utils/quickjs/qt_js_traits.hpp"
 #include <quickjs++/context.h>
+#include <quickjs++/promise.h>
 
 namespace Polyfills
 {
@@ -52,53 +53,42 @@ namespace Polyfills
 
         JSValue Response::arrayBuffer()
         {
-            if (bodyUsed)
-                return JS_ThrowTypeError(m_ctx, "Body has already been consumed.");
-            bodyUsed = true;
-
+            consumeBody();
             return JS_NewArrayBufferCopy(m_ctx, reinterpret_cast<const uint8_t*>(m_body.data()), m_body.size());
+        }
+
+        void Response::consumeBody()
+        {
+            if (bodyUsed)
+                throw qjs::exception(m_ctx, JS_TYPE_ERROR, "Body has already been consumed.");
+            bodyUsed = true;
         }
 
         JSValue Response::json()
         {
-            if (bodyUsed)
-                return JS_ThrowTypeError(m_ctx, "Body has already been consumed.");
-            bodyUsed = true;
-
+            consumeBody();
             return JS_ParseJSON(m_ctx, m_body.data(), m_body.size(), "<dump>");
         }
 
-        JSValue Response::text()
+        QByteArray Response::text()
         {
-            if (bodyUsed)
-                return JS_ThrowTypeError(m_ctx, "Body has already been consumed.");
-            bodyUsed = true;
-            return qjs::js_traits<QByteArray>::wrap(m_ctx, m_body);
+            return m_body;
         }
 
         void fetchRequest(
             const QUrl& resource, const RequestInit& options,
-            JSContext* ctx, JSValue resolve, JSValue reject)
+            JSContext* ctx, const qjs::promise& promise)
         {
             const HttpReply* reply = HttpRequest()
                 .withHeaders(options.headers)
                 .withUserAgentSpoofing(options.spoofUserAgent)
                 .request(resource, options.method, options.body);
 
-            auto throwError = [=](auto f, const char* fmt, auto&&... args) {
-                JSValue err = f(ctx, fmt, std::forward<decltype(args)>(args)...);
-                JS_Call(ctx, reject, JS_UNDEFINED, 1, &err);
-
-                JS_FreeValue(ctx, err);
-                JS_FreeValue(ctx, resolve);
-                JS_FreeValue(ctx, reject);
-            };
-
             QObject::connect(reply, &HttpReply::finished, reply, [=](const HttpReply& reply) {
                 if (reply.error() != QNetworkReply::NoError)
                 {
-                    throwError(
-                        JS_ThrowTypeError,
+                    promise.reject(
+                        JS_TYPE_ERROR,
                         "NetworkError when attempting to fetch resource: %s",
                         reply.errorString().toUtf8().constData());
                     return;
@@ -107,27 +97,23 @@ namespace Polyfills
                 int status = reply.attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
                 if (status < 200 || status > 599)
                 {
-                    throwError(JS_ThrowRangeError, "Invalid status code.");
+                    promise.reject(JS_RANGE_ERROR, "Invalid status code.");
                     return;
                 }
 
-                qjs::value responseValue(ctx, std::make_shared<Response>(ctx, reply, status));
-                JS_Call(ctx, resolve, JS_UNDEFINED, 1, &responseValue.v);
-
-                JS_FreeValue(ctx, resolve);
-                JS_FreeValue(ctx, reject);
+                promise.resolve(std::make_shared<Response>(ctx, reply, status));
             });
         }
 
-        JSValue fetch(JSContext* ctx, const QUrl& resource, const std::optional<qjs::value>& options)
+        qjs::promise fetch(
+            JSContext* ctx, const QUrl& resource, const std::optional<qjs::value>& options)
         {
             if (resource.scheme() != "http" && resource.scheme() != "https")
-                return JS_ThrowTypeError(ctx, "fetch: Scheme must be HTTP(S)");
+                throw qjs::exception(ctx, JS_TYPE_ERROR, "fetch: Scheme must be HTTP(S)");
 
-            RequestInit init = options ? RequestInit(options.value()) : RequestInit();
-            JSValue resolving_funcs[2];
-            JSValue promise = JS_NewPromiseCapability(ctx, resolving_funcs);
-            fetchRequest(resource, init, ctx, resolving_funcs[0], resolving_funcs[1]);
+            qjs::promise promise(ctx);
+            RequestInit init = options ? RequestInit(options.value()) : RequestInit{};
+            fetchRequest(resource, init, ctx, promise);
             return promise;
         }
 

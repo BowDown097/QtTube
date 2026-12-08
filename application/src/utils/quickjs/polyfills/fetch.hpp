@@ -22,13 +22,16 @@ namespace Polyfills
 
             JSValue arrayBuffer();
             JSValue json();
-            JSValue text();
+            QByteArray text();
         private:
             QByteArray m_body;
             JSContext* m_ctx;
+
+            void consumeBody();
         };
 
-        JSValue fetch(JSContext* ctx, const QUrl& resource, const std::optional<qjs::value>& options);
+        qjs::promise fetch(
+            JSContext* ctx, const QUrl& resource, const std::optional<qjs::value>& options);
         void registerFor(qjs::context& ctx, qjs::module* mod = nullptr);
     }
 }

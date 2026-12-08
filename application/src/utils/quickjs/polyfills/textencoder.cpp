@@ -19,7 +19,7 @@ namespace Polyfills
     JSValue TextEncoder::encodeInto(JSContext* ctx, std::u16string_view string, JSValue uint8Array)
     {
         if (JS_GetTypedArrayType(uint8Array) != JS_TYPED_ARRAY_UINT8)
-            return JS_ThrowTypeError(ctx, "destination must be a Uint8Array");
+            throw qjs::exception(ctx, JS_TYPE_ERROR, "destination must be a Uint8Array");
 
         size_t offset, destLength, bytesPerElement;
         qjs::value buffer(ctx, JS_GetTypedArrayBuffer(
@@ -28,7 +28,7 @@ namespace Polyfills
         size_t bufferLength;
         auto data = reinterpret_cast<char*>(JS_GetArrayBuffer(ctx, &bufferLength, buffer.v));
         if (!data || offset > bufferLength || destLength > bufferLength - offset)
-            return JS_ThrowTypeError(ctx, "invalid destination buffer");
+            throw qjs::exception(ctx, JS_TYPE_ERROR, "invalid destination buffer");
 
         size_t read = 0, written = 0;
         QStringEncoder encoder(QStringEncoder::Utf8);
