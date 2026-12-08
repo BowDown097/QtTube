@@ -11,7 +11,7 @@ namespace Polyfills
         friend class URL;
     public:
         URLSearchParams(JSContext* ctx, ada::url_aggregator* parentUrl)
-            : m_ctx(ctx), m_parentUrl(parentUrl) {}
+            : m_ctx(ctx), m_params(parentUrl->get_search()), m_parentUrl(parentUrl) {}
         URLSearchParams(JSContext* ctx, const std::optional<qjs::value>& options);
         static void registerFor(qjs::context& ctx);
 

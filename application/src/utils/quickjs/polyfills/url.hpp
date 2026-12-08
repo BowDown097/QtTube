@@ -30,7 +30,6 @@ namespace Polyfills
         URL_GETTER_SETTER(search, Search)
         URL_GETTER_SETTER(username, Username)
         std::shared_ptr<URLSearchParams> getSearchParams();
-        std::string toString();
 
         static bool canParse(
             std::string_view url, std::optional<std::string_view> base);

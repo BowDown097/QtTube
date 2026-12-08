@@ -56,11 +56,6 @@ namespace Polyfills
         return std::make_shared<URL>(ctx, std::move(parsed.result.value()));
     }
 
-    std::string URL::toString()
-    {
-        return m_url.to_string();
-    }
-
     void URL::registerFor(qjs::context& ctx)
     {
         qjs::class_registrar<URL>(ctx)
@@ -77,8 +72,8 @@ namespace Polyfills
             .property<&URL::getSearch, &URL::setSearch>("search")
             .property<&URL::getSearchParams>("searchParams")
             .property<&URL::getUsername, &URL::setUsername>("username")
-            .member<&URL::toString>("toJSON")
-            .member<&URL::toString>("toString")
+            .member<&URL::getHref>("toJSON")
+            .member<&URL::getHref>("toString")
             .static_member<&URL::canParse>()
             .static_member<&URL::parse>();
     }

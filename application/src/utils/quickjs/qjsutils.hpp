@@ -29,7 +29,7 @@ namespace QJSUtils
     }
 
     template<typename T>
-    inline T getStringStrict(
+    T getStringStrict(
         const qjs::value& val,
         const char* error = "Expected string for value",
         const char* defaultValue = nullptr)
