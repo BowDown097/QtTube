@@ -181,6 +181,7 @@ void ScriptPluginEntry::setupWebEngine(qjs::context& ctx)
 
     qjs::class_registrar<QtTubePlugin::PlayerSettings>(ctx)
         .constructor<>()
+        .member<&QtTubePlugin::PlayerSettings::alwaysEnableSubtitles>()
         .member<&QtTubePlugin::PlayerSettings::h264Only>()
         .member<&QtTubePlugin::PlayerSettings::preferredQuality>()
         .member<&QtTubePlugin::PlayerSettings::preferredVolume>()

@@ -47,6 +47,7 @@ SettingsForm::SettingsForm(QWidget* parent)
     ui->imageLazyLoading->setChecked(store.imageLazyLoading);
     ui->preferLists->setChecked(store.preferLists);
     // player
+    ui->alwaysEnableSubtitles->setChecked(store.playerSettings.alwaysEnableSubtitles);
     ui->externalPlayerEdit->setText(store.externalPlayerPath);
     ui->h264Only->setChecked(store.playerSettings.h264Only);
     ui->preferredQuality->setEnabled(!store.playerSettings.qualityFromPlayer);
@@ -207,6 +208,7 @@ void SettingsForm::saveSettings()
     store.preferLists = ui->preferLists->isChecked();
     // player
     store.externalPlayerPath = ui->externalPlayerEdit->text();
+    store.playerSettings.alwaysEnableSubtitles = ui->alwaysEnableSubtitles->isChecked();
     store.playerSettings.h264Only = ui->h264Only->isChecked();
     store.playerSettings.preferredQuality = static_cast<QtTubePlugin::PlayerSettings::Quality>(
         ui->preferredQuality->currentIndex());

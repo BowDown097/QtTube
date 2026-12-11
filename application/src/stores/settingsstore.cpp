@@ -33,6 +33,7 @@ void SettingsStore::init()
     preferLists = settings.value("preferLists", false).toBool();
     // player
     externalPlayerPath = settings.value("player/externalPlayerPath").toString();
+    playerSettings.alwaysEnableSubtitles = settings.value("player/alwaysEnableSubtitles").toBool();
     playerSettings.h264Only = settings.value("player/h264Only").toBool();
     playerSettings.preferredQuality = static_cast<QtTubePlugin::PlayerSettings::Quality>(
         settings.value("player/preferredQuality").toInt());
@@ -59,6 +60,7 @@ void SettingsStore::save()
     settings.setValue("imageLazyLoading", imageLazyLoading);
     settings.setValue("preferLists", preferLists);
     // player
+    settings.setValue("player/alwaysEnableSubtitles", playerSettings.alwaysEnableSubtitles);
     settings.setValue("player/externalPlayerPath", externalPlayerPath);
     settings.setValue("player/h264Only", playerSettings.h264Only);
     settings.setValue("player/preferredQuality", static_cast<int>(playerSettings.preferredQuality));
