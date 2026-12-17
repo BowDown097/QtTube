@@ -76,14 +76,9 @@ target_sources(QtTube
         src/ui/widgets/wrappers/popupwidget.cpp
         src/utils/osutils.cpp
         src/utils/uiutils.cpp
+        src/utils/quickjs/fetch.cpp
         src/utils/quickjs/plugin_js_traits.cpp
         src/utils/quickjs/qt_js_traits.cpp
-        src/utils/quickjs/polyfills/fetch.cpp
-        src/utils/quickjs/polyfills/intl.cpp
-        src/utils/quickjs/polyfills/navigator.cpp
-        src/utils/quickjs/polyfills/textencoder.cpp
-        src/utils/quickjs/polyfills/url.cpp
-        src/utils/quickjs/polyfills/urlsearchparams.cpp
         # forms, etc.
         res/resources.qrc
         src/mainwindow.ui
@@ -170,16 +165,11 @@ target_sources(QtTube
         src/utils/hashfunctions.hpp
         src/utils/osutils.hpp
         src/utils/uiutils.hpp
+        src/utils/quickjs/fetch.hpp
         src/utils/quickjs/jsonvaluewrappers.hpp
         src/utils/quickjs/plugin_js_traits.hpp
         src/utils/quickjs/qjsutils.hpp
         src/utils/quickjs/qt_js_traits.hpp
-        src/utils/quickjs/polyfills/fetch.hpp
-        src/utils/quickjs/polyfills/intl.hpp
-        src/utils/quickjs/polyfills/navigator.hpp
-        src/utils/quickjs/polyfills/textencoder.hpp
-        src/utils/quickjs/polyfills/url.hpp
-        src/utils/quickjs/polyfills/urlsearchparams.hpp
 )
 
 # Application icon
@@ -200,12 +190,8 @@ target_compile_definitions(QtTube PRIVATE
 )
 
 # Libraries and include directories
-## Qt
-find_package(Qt6 REQUIRED COMPONENTS Network WebEngineWidgets Widgets)
-target_link_libraries(QtTube PRIVATE Qt::Network Qt::WebEngineWidgets Qt::Widgets)
-## Built-in
 target_include_directories(QtTube PRIVATE src)
-target_link_libraries(QtTube PRIVATE ada::ada QuaZip quickjs++ QtTube::PluginInterface)
+target_link_libraries(QtTube PRIVATE QuaZip quickjs++::polyfills QtTube::PluginInterface)
 ## Platform-specific (Unix)
 if(UNIX AND NOT APPLE)
     # Xscreensaver
@@ -241,9 +227,6 @@ if(UNIX AND NOT APPLE)
         endif()
     endif()
 endif()
-## ICU
-find_package(ICU REQUIRED COMPONENTS uc i18n)
-target_link_libraries(QtTube PRIVATE ICU::uc ICU::i18n)
 
 # Installation
 set_target_properties(QtTube PROPERTIES OUTPUT_NAME "${QTTUBE_BINARY_NAME}")

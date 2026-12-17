@@ -1,15 +1,12 @@
-#include "utils/quickjs/polyfills/url.hpp" // ada is broken by qt's 'emit' and 'slots' #define's lmao
+#include <quickjs++-polyfills.h> // ada is broken by qt's 'emit' and 'slots' #define's lmao
 #include "scriptpluginentry.hpp"
 #include "mainwindow.hpp"
 #include "qttubeapplication.hpp"
 #include "scriptplugininterface.hpp"
 #include "scriptpluginwebplayer.hpp"
+#include "utils/quickjs/fetch.hpp"
 #include "utils/quickjs/jsonvaluewrappers.hpp"
 #include "utils/quickjs/plugin_js_traits.hpp"
-#include "utils/quickjs/polyfills/fetch.hpp"
-#include "utils/quickjs/polyfills/intl.hpp"
-#include "utils/quickjs/polyfills/navigator.hpp"
-#include "utils/quickjs/polyfills/textencoder.hpp"
 #include "utils/uiutils.hpp"
 #include <qttube-plugin/utils/localcache.h>
 #include <quickjs-libc.h>
@@ -117,18 +114,13 @@ void ScriptPluginEntry::setupContext(qjs::context& context, const QDir& dir)
     mod.add("relativeTimeString", &UIUtils::relativeTimeString);
     setupLocalCache(mod);
 
-    Polyfills::Fetch::registerFor(context);
-    Polyfills::Intl::registerFor(context);
-    Polyfills::Navigator::registerFor(context);
-    Polyfills::TextEncoder::registerFor(context);
-    Polyfills::URL::registerFor(context);
-    Polyfills::URLSearchParams::registerFor(context);
+    fetch::install(context);
+    qjs::polyfills::install(context);
     registerEnumsFor(context);
     setupWebEngine(context);
 
-    qjs::value globalThis = context.global();
-    globalThis["devicePixelRatio"] = qApp->devicePixelRatio();
-    globalThis["__scriptDir"] = dir.absolutePath();
+    context.global()["devicePixelRatio"] = qApp->devicePixelRatio();
+    context.global()["__scriptDir"] = dir.absolutePath();
 }
 
 void ScriptPluginEntry::setupLocalCache(qjs::module& mod)

@@ -75,22 +75,24 @@ if(QTTUBE_ENABLE_LTO)
     endif()
 endif()
 
-# Options
-option(BUILD_SHARED_LIBS "Build a shared library" OFF)
-option(QJS_BUILD_LIBC "Build standard library modules as part of the library" ON)
-option(QTTUBE_ENABLE_WEB_COMPONENTS "Enable usage of WebEngine-based components" ON)
-option(QUAZIP_ENABLE_QTEXTCODEC "Enable use of QTextCodec (requires Qt5 or Qt6 Core5Compat)" OFF)
-option(QUAZIP_INSTALL "Enable installation" OFF)
+# External options
+option(BUILD_SHARED_LIBS "" OFF)
+option(QJS_BUILD_LIBC "" ON)
+option(QJSPP_ENABLE_ICU_POLYFILLS "" ON)
+option(QJSPP_ENABLE_URL_POLYFILLS "" ON)
+option(QTTUBE_ENABLE_WEB_COMPONENTS "" ON)
+option(QUAZIP_ENABLE_QTEXTCODEC "" OFF)
+option(QUAZIP_INSTALL "" OFF)
 
 # Qt project setup
 set(CMAKE_AUTORCC ON)
-find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 REQUIRED COMPONENTS Core Network WebEngineWidgets Widgets)
 qt_standard_project_setup()
 
 # Subprojects
-add_subdirectory(external/ada)
 add_subdirectory(external/plugin_interface)
 add_subdirectory(external/quazip)
 add_subdirectory(external/quickjs++)
+add_subdirectory(external/quickjs++-polyfills)
 add_subdirectory(program_info)
 add_subdirectory(application)
