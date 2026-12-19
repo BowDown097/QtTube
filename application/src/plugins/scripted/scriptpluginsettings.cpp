@@ -21,7 +21,7 @@ namespace
         QWidget* parentWidget, Layout* parentLayout, Args... layoutArgs)
     {
         auto label = QJSUtils::getStringStrict<QString>(label_v);
-        auto tooltip = QJSUtils::getStringStrict<QString>(value["tooltip"], "", "");
+        auto tooltip = value.lookup_or_default<QString>("tooltip");
         auto type = type_v.as<SettingType>();
 
         if (type == SettingType::Checkbox)
@@ -143,7 +143,7 @@ SettingsTableView::SettingsTableView(const QString& title, const qjs::value& val
     setWindowTitle(title);
 
     m_header->setWordWrap(true);
-    m_header->setText(QJSUtils::getStringStrict<QString>(value["header"], "", ""));
+    m_header->setText(value.lookup_or_default<QString>("header"));
 
     m_tableWidget->setSelectionBehavior(QTableWidget::SelectRows);
     m_tableWidget->setSelectionMode(QTableWidget::SingleSelection);

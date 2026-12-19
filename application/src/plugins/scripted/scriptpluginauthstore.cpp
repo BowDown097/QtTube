@@ -1,7 +1,5 @@
 #include "scriptpluginauthstore.hpp"
 #include "mainwindow.hpp"
-#include "qttubeapplication.hpp"
-#include "utils/quickjs/qjsutils.hpp"
 #include "utils/quickjs/qt_js_traits.hpp"
 #include "utils/uiutils.hpp"
 
@@ -124,18 +122,14 @@ ScriptPluginAuthStore::ScriptPluginAuthStore(qjs::value&& auth_)
 ScriptPluginAuthUser ScriptPluginAuthStore::createUser(
     const QtTubePlugin::InitialAccountData& data, const ScriptPluginAuthRoutine* routine)
 {
-    ScriptPluginAuthUser out(
+    return ScriptPluginAuthUser(
         true,
         data.avatarUrl,
         data.channelId,
         data.displayName,
-        data.handle
-    );
-
-    out.cookies = routine->searchCookies();
-    out.headers = routine->searchHeaders();
-
-    return out;
+        data.handle,
+        routine->searchCookies(),
+        routine->searchHeaders());
 }
 
 void ScriptPluginAuthStore::init()
@@ -155,7 +149,7 @@ void ScriptPluginAuthStore::init()
             settings.value("handle").toString()
         );
 
-        auto makeCredGroup = [&](const QString& prefix, std::unordered_map<QByteArray, QByteArray>& container) {
+        auto makeCredGroup = [&](const QString& prefix, ScriptPluginAuthUser::Credentials& container) {
             settings.beginGroup(prefix);
 
             const QStringList keys = settings.childKeys();
@@ -195,7 +189,7 @@ void ScriptPluginAuthStore::save()
         settings.setValue("handle", user->handle);
         settings.setValue("username", user->username);
 
-        auto saveCredGroup = [&](const QString& prefix, const std::unordered_map<QByteArray, QByteArray>& container) {
+        auto saveCredGroup = [&](const QString& prefix, const ScriptPluginAuthUser::Credentials& container) {
             settings.beginGroup(prefix);
             for (const auto& [key, value] : container)
                 settings.setValue(QString::fromUtf8(key), value);
@@ -219,18 +213,15 @@ namespace qjs
 {
     ScriptPluginAuthUser js_traits<ScriptPluginAuthUser>::unwrap(JSContext* ctx, JSValueConst val)
     {
-        ScriptPluginAuthUser result(
-            QJSUtils::unwrapObjectProperty<bool>(ctx, val, "active"),
-            QJSUtils::unwrapObjectProperty<QString>(ctx, val, "avatar"),
-            QJSUtils::unwrapObjectProperty<QString>(ctx, val, "id"),
-            QJSUtils::unwrapObjectProperty<QString>(ctx, val, "username"),
-            QJSUtils::unwrapObjectProperty<QString>(ctx, val, "handle")
+        return ScriptPluginAuthUser(
+            qjs::detail::lookup_or_default<bool>(ctx, val, "active"),
+            qjs::detail::lookup_or_default<QString>(ctx, val, "avatar"),
+            qjs::detail::lookup_or_default<QString>(ctx, val, "id"),
+            qjs::detail::lookup_or_default<QString>(ctx, val, "username"),
+            qjs::detail::lookup_or_default<QString>(ctx, val, "handle"),
+            qjs::detail::lookup_or_default<ScriptPluginAuthUser::Credentials>(ctx, val, "cookies"),
+            qjs::detail::lookup_or_default<ScriptPluginAuthUser::Credentials>(ctx, val, "headers")
         );
-
-        result.cookies = QJSUtils::unwrapObjectProperty<std::unordered_map<QByteArray, QByteArray>>(ctx, val, "cookies");
-        result.headers = QJSUtils::unwrapObjectProperty<std::unordered_map<QByteArray, QByteArray>>(ctx, val, "headers");
-
-        return result;
     }
 
     JSValue js_traits<ScriptPluginAuthUser>::wrap(JSContext* ctx, const ScriptPluginAuthUser& val)

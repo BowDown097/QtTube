@@ -5,11 +5,16 @@
 
 struct ScriptPluginAuthUser : QtTubePlugin::AuthUser
 {
-    std::unordered_map<QByteArray, QByteArray> cookies;
-    std::unordered_map<QByteArray, QByteArray> headers;
+    using Credentials = std::unordered_map<QByteArray, QByteArray>;
 
-    ScriptPluginAuthUser(bool active, const QString& avatar, const QString& id, const QString& username, const QString& handle = {})
-        : AuthUser(active, avatar, id, username, handle) {}
+    Credentials cookies;
+    Credentials headers;
+
+    ScriptPluginAuthUser(
+        bool active, const QString& avatar, const QString& id,
+        const QString& username, const QString& handle,
+        const Credentials& cookies = {}, const Credentials& headers = {})
+        : AuthUser(active, avatar, id, username, handle), cookies(cookies), headers(headers) {}
 };
 
 struct ScriptPluginAuthRoutine : QtTubePlugin::WebAuthRoutine

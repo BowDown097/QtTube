@@ -1,5 +1,4 @@
 #pragma once
-#include "qjsutils.hpp"
 #include "qt_js_traits.hpp"
 #include <qttube-plugin/components/replytypes/channeldata.h>
 #include <qttube-plugin/components/replytypes/initialaccountdata.h>
@@ -11,7 +10,7 @@
 #include <qttube-plugin/objects/notification.h>
 
 #define UNWRAP_FIELD_PART(name, ...) \
-    QJSUtils::unwrapObjectProperty<decltype(T::name)>(ctx, val, #name, ##__VA_ARGS__)
+    qjs::detail::lookup_or_default<decltype(T::name)>(ctx, val, #name, ##__VA_ARGS__)
 #define UNWRAP_FIELD(name, ...) .name = UNWRAP_FIELD_PART(name, ##__VA_ARGS__),
 #define UNWRAP_NONAGGREGATE(name, ...) result.name = UNWRAP_FIELD_PART(name, ##__VA_ARGS__);
 

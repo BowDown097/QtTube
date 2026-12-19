@@ -1,5 +1,4 @@
 #include "fetch.hpp"
-#include "utils/quickjs/qjsutils.hpp"
 #include "utils/quickjs/qt_js_traits.hpp"
 #include <quickjs++/context.h>
 #include <quickjs++/promise.h>
@@ -15,8 +14,8 @@ namespace fetch
 
         RequestInit() = default;
         explicit RequestInit(const qjs::value& options)
-            : method(QJSUtils::getStringStrict<QByteArray>(options["method"], "", "GET")),
-              body(QJSUtils::unwrapObjectProperty<QByteArray>(options, "body")),
+            : method(options.lookup_or_default<QByteArray>("method", "GET")),
+              body(options.lookup_or_default<QByteArray>("body")),
               spoofUserAgent(options["spoofUserAgent"].as<bool>())
         {
             if (qjs::value headersVal = options["headers"]; headersVal.is_object())

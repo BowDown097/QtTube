@@ -7,6 +7,7 @@
 #include "utils/quickjs/fetch.hpp"
 #include "utils/quickjs/jsonvaluewrappers.hpp"
 #include "utils/quickjs/plugin_js_traits.hpp"
+#include "utils/quickjs/qjsutils.hpp"
 #include "utils/uiutils.hpp"
 #include <qttube-plugin/utils/localcache.h>
 #include <quickjs-libc.h>
@@ -71,19 +72,14 @@ void ScriptPluginEntry::initialize()
 QtTubePlugin::PluginMetadata ScriptPluginEntry::createMetadata(const qjs::value& metadata)
 {
     return {
-        .name = QJSUtils::getStringStrict<QString>(
-            metadata["name"], "Plugin name is not a string"),
-        .version = QJSUtils::getStringStrict<QString>(
-            metadata["version"], "Plugin version is not a string"),
-        .description = QJSUtils::getStringStrict<QString>(
-            metadata["description"], "Plugin description is not a string"),
-        .image = QJSUtils::unwrapObjectProperty<QString>(metadata, "image"),
-        .author = QJSUtils::unwrapObjectProperty<QString>(metadata, "author"),
-        .url = QJSUtils::unwrapObjectProperty<QString>(metadata, "url"),
-        .channelUrlTemplate = QJSUtils::getStringStrict<QString>(
-            metadata["channelUrlTemplate"], "Channel URL template is not a string"),
-        .videoUrlTemplate = QJSUtils::getStringStrict<QString>(
-            metadata["videoUrlTemplate"], "Video URL template is not a string")
+        .name = QJSUtils::getStringStrict<QString>(metadata["name"]),
+        .version = QJSUtils::getStringStrict<QString>(metadata["version"]),
+        .description = QJSUtils::getStringStrict<QString>(metadata["description"]),
+        .image = metadata.lookup_or_default<QString>("image"),
+        .author = metadata.lookup_or_default<QString>("author"),
+        .url = metadata.lookup_or_default<QString>("url"),
+        .channelUrlTemplate = QJSUtils::getStringStrict<QString>(metadata["channelUrlTemplate"]),
+        .videoUrlTemplate = QJSUtils::getStringStrict<QString>(metadata["videoUrlTemplate"])
     };
 }
 

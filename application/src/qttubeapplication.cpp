@@ -2,7 +2,6 @@
 #include "mainwindow.hpp"
 #include "ui/views/viewcontroller.hpp"
 #include "ui/widgets/topbar/topbar.hpp"
-#include "utils/quickjs/qjsutils.hpp"
 #include "utils/uiutils.hpp"
 #include <QDesktopServices>
 #include <QMessageBox>
@@ -10,6 +9,7 @@
 #include <QTimer>
 #include <qttube-plugin/plugininterface.h>
 #include <qttube-plugin/providers/providertypes.h>
+#include <quickjs++/exception.h>
 #include <quickjs-libc.h>
 
 #ifdef Q_OS_WIN
